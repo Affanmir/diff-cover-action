@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 import responses
 
 from src.comment import (
@@ -126,6 +127,25 @@ def test_render_comment_body_quality() -> None:
     assert "threshold-passed-success" in body
     assert "src/foo.py" in body
     assert "|:---:|:---|---:|:---|\n| 🟡 | `src/foo.py` | 85.0% | 13, 27 |" in body
+
+
+@pytest.mark.parametrize("mode", ["coverage", "quality"])
+def test_comment_keeps_all_files_in_one_table(sample_report: Report, mode: str) -> None:
+    body = _render_comment_body(
+        report=sample_report,
+        mode=mode,
+        fail_under=80.0,
+        threshold_met=True,
+        identifier="test-id",
+        title="",
+        md_report_content="",
+    )
+    assert (
+        "|:---:|:---|---:|:---|\n"
+        "| 🔴 | `src/bar.py` | 60.0% | 5, 6, 7, 8, 15, 22 |\n"
+        "| 🟡 | `src/foo.py` | 85.0% | 13, 27, 42 |\n"
+        "| 🟢 | `src/baz.py` | 100.0% | — |"
+    ) in body
 
 
 def test_render_comment_body_with_title() -> None:

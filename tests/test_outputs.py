@@ -78,7 +78,12 @@ class TestWriteStepSummary:
             content = summary_file.read_text()
             assert "82.0%" in content
             assert "Coverage" in content
-            assert "src/foo.py" in content
+            assert (
+                "|:---:|:---|---:|\n"
+                "| 🔴 | `src/bar.py` | 60.0% |\n"
+                "| 🟡 | `src/foo.py` | 85.0% |\n"
+                "| 🟢 | `src/baz.py` | 100.0% |"
+            ) in content
         finally:
             os.environ.pop("GITHUB_STEP_SUMMARY", None)
 
